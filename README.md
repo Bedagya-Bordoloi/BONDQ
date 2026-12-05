@@ -19,7 +19,7 @@ BONDQ addresses these requirements with a pure-Java quantitative engine and an a
 
 - **Quantitative Engine (`com.yubiquant.engine.*` and subpackages)**: Deterministic fixed/zero/floating-rate pricing, regular and irregular cashflow schedule generation, safeguarded yield-to-maturity solving, Macaulay/modified duration, convexity, DV01, key-rate durations, credit spread & ECL analytics, and portfolio aggregation.
 - **Market Data (`com.yubiquant.application.marketdata.*`)**: NSE Wholesale Debt Market (`wdmlist`, `dly*`) and Corporate Bond (`Corporate_bond_report_*`, `cbm_trd*`) EOD ingestion, SHA-256 idempotency, freshness validation (`EOD` / `DELAYED` / `STALE` / `REJECTED`), historical instrument snapshots, and daily reconciliation.
-- **Demand & Clearing (`com.yubiquant.engine.demand.*`)**: Constant-elasticity demand fitting ($Q(P) = Q_0 (P/P_0)^{-\varepsilon}$), proceeds-maximizing clearing, and bracketed equilibrium root-finding ($D(P^{\ast}) = S(P^{\ast})$) under scenario-based assumptions.
+- **Demand & Clearing (`com.yubiquant.engine.demand.*`)**: Constant-elasticity demand fitting ($Q(P) = Q_0 (P/P_0)^{-\varepsilon}$), proceeds-maximizing clearing, and bracketed equilibrium root-finding ($`D(P^*) = S(P^*)`$) under scenario-based assumptions.
 - **Application & Evaluation**: Spring Boot REST APIs (RFC 7807 errors, OpenAPI/Swagger, Actuator), static HTML/JS dashboard with NSE EOD & reconciliation views, PostgreSQL persistence (`Flyway V1–V4`), and a credential-free offline `EvaluationRunner`.
 
 ---
