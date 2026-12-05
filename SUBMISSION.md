@@ -1,20 +1,20 @@
-Submission Header: Problem 1 — High-Precision Bond Pricing Engine
-Candidate Name: Bedagya Bordoloi
-Institution & Roll Identifier: Vellore Institute of Technology, Andhra Pradesh | 23BCE8368
-GitHub Repository Link: https://github.com/Bedagya-Bordoloi/BONDQ
-Target Commit Hash: 0bcf2f7247814b0c018b21f565d50c0c188ea52a
+**Submission Header:** Problem 1 — High-Precision Bond Pricing Engine  
+**Candidate Name:** Bedagya Bordoloi  
+**Institution & Roll Identifier:** Vellore Institute of Technology, Andhra Pradesh | 23BCE8368  
+**GitHub Repository Link:** https://github.com/Bedagya-Bordoloi/BONDQ  
+**Target Commit Hash:** `0bcf2f7247814b0c018b21f565d50c0c188ea52a`
 
 ## 1. Problem Definition
 Institutional fixed-income platforms require deterministic bond valuation, yield solving, risk sensitivities, yield-curve construction, and demand-based clearing-price analysis. Small convention mismatches (day-count fractions, settlement lags, irregular stubs, clean/dirty quoting) or unvalidated market data cause material pricing and risk errors.
 
 ## 2. Solution Approach with Use Case
-1. **Market-Data Ingestion**: Ingests NSE Wholesale Debt Market (`wdmlist`, `dly*`) and Corporate Bond (`Corporate_bond_report_*`, `cbm_trd*`) EOD datasets, validating integrity, SHA-256 hashes, and freshness (`EOD`/`STALE`/`REJECTED`).
+1. **Market-Data Ingestion**: Ingests NSE Wholesale Debt Market (WDM instrument master and daily trade archives) and Corporate Bond (NTRP security master reports and daily trade files) EOD datasets, validating integrity, SHA-256 hashes, and freshness (`EOD`/`STALE`/`REJECTED`).
 2. **Schedule & Convention Pricing**: Generates exact cashflows across regular and irregular (short/long first/final) periods using six day-count conventions (`ACT/360`, `ACT/365F`, `ACT/ACT ICMA`, `ACT/ACT ISDA`, `30/360 US`, `30E/360`).
-3. **Risk, Curve & Demand Clearing**: Solves YTM, duration, convexity, DV01, G-Sec benchmark curves, corporate credit spreads, portfolio aggregation, and scenario-based demand-elasticity clearing ($D(P^*) = S(P^*)$).
+3. **Risk, Curve & Demand Clearing**: Solves YTM, duration, convexity, DV01, G-Sec benchmark curves, corporate credit spreads, portfolio analytics, and scenario-based demand-elasticity clearing ($`D(P^*) = S(P^*)`$).
 - **Decision Trade-Off**: Chose deterministic left-to-right `double` discounting + `BigDecimal` (`PRICE_SCALE = 8`) assembly over pure `BigDecimal.pow`, gaining microsecond latency while preserving exact `dirty = clean + accrued`.
 
 ## 3. User Interface Design
-Spring Boot serves a zero-build static HTML/CSS/JS dashboard (`/`) with portfolio KPIs, an interactive bond pricer, lifecycle/credit/optimizer panels, and a Genuine NSE Market Data & Reconciliation panel (`EOD` badges, `+18 / -27 / Δ13` daily diff), backed by OpenAPI (`/swagger-ui.html`) and RFC 7807 errors.
+Spring Boot serves a zero-build static HTML/CSS/JS dashboard at the root URL (`http://localhost:8080/`) with portfolio KPIs, an interactive bond pricer, lifecycle/credit/optimizer panels, and a Genuine NSE Market Data & Reconciliation panel (`EOD` badges, `+18 / -27 / Δ13` daily diff), backed by OpenAPI (`/swagger-ui.html`) and RFC 7807 errors.
 
 ## 4. System Architecture & Technical Approach
 - **Domain Core (`com.yubiquant.engine.*`)**: Pure Java 21 modules with zero framework/DB dependencies.
