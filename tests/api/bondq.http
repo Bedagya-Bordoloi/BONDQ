@@ -1,0 +1,71 @@
+### Variables
+@base = http://localhost:8080
+
+### Cash flows
+POST {{base}}/v1/bonds/cashflows
+Content-Type: application/json
+
+{"terms":{"bondId":"DEMO-1","type":"FIXED","couponRate":0.0725,"frequency":2,"issueDate":"2024-01-15","maturityDate":"2034-01-15",
+ "dayCount":"THIRTY_360_US","businessDayConvention":"MODIFIED_FOLLOWING","calendar":"NSE"}}
+
+### Price from yield
+POST {{base}}/v1/bonds/price
+Content-Type: application/json
+
+{"terms":{"bondId":"DEMO-1","type":"FIXED","couponRate":0.0725,"frequency":2,"issueDate":"2024-01-15","maturityDate":"2034-01-15",
+ "dayCount":"THIRTY_360_US","businessDayConvention":"MODIFIED_FOLLOWING","calendar":"NSE"},
+ "settlementDate":"2026-12-07","yield":0.071,"compounding":"PERIODIC"}
+
+### Yield from clean price
+POST {{base}}/v1/bonds/yield
+Content-Type: application/json
+
+{"terms":{"bondId":"DEMO-1","type":"FIXED","couponRate":0.0725,"frequency":2,"issueDate":"2024-01-15","maturityDate":"2034-01-15",
+ "dayCount":"THIRTY_360_US"},"settlementDate":"2026-12-07","cleanPrice":100.75}
+
+### Risk
+POST {{base}}/v1/bonds/risk
+Content-Type: application/json
+
+{"terms":{"bondId":"DEMO-1","type":"FIXED","couponRate":0.0725,"frequency":2,"issueDate":"2024-01-15","maturityDate":"2034-01-15",
+ "dayCount":"ACT_ACT_ICMA"},"settlementDate":"2026-12-07","yield":0.071,"notional":10000000}
+
+### Upload a curve (idempotent)
+POST {{base}}/v1/curves
+Content-Type: application/json
+
+{"asOf":"2026-12-01","source":"DEMO","points":[{"tenorDays":1,"zeroRate":0.065},{"tenorDays":365,"zeroRate":0.068},
+ {"tenorDays":1825,"zeroRate":0.071},{"tenorDays":3650,"zeroRate":0.073},{"tenorDays":10950,"zeroRate":0.074}]}
+
+### Price from curve with Z-spread (paste the versionId)
+POST {{base}}/v1/bonds/price-from-curve
+Content-Type: application/json
+
+{"terms":{"bondId":"DEMO-1","type":"FIXED","couponRate":0.0725,"frequency":2,"issueDate":"2024-01-15","maturityDate":"2034-01-15",
+ "dayCount":"THIRTY_360_US"},"settlementDate":"2026-12-07","curveVersionId":"cv-REPLACE","marketDirtyPrice":99.5}
+
+### Batch
+POST {{base}}/v1/batch/price
+Content-Type: application/json
+
+{"items":[
+ {"terms":{"bondId":"B1","type":"FIXED","couponRate":0.06,"frequency":2,"issueDate":"2024-01-15","maturityDate":"2030-01-15","dayCount":"ACT_365F"},"settlementDate":"2026-12-07","yield":0.065},
+ {"terms":{"bondId":"B2","type":"ZERO","frequency":2,"issueDate":"2024-01-15","maturityDate":"2031-01-15","dayCount":"ACT_365F"},"settlementDate":"2026-12-07","yield":0.07},
+ {"terms":{"bondId":"B3-bad","type":"FIXED","couponRate":0.06,"frequency":0,"issueDate":"2024-01-15","maturityDate":"2030-01-15","dayCount":"ACT_365F"},"settlementDate":"2026-12-07","yield":0.065}
+]}
+
+### Demand fit
+POST {{base}}/v1/demand/fit
+Content-Type: application/json
+
+{"rows":[{"price":94,"quantity":5850},{"price":97,"quantity":5400},{"price":100,"quantity":5000},{"price":103,"quantity":4650},{"price":106,"quantity":4330}]}
+
+### Audit record and replay (paste a valuationId)
+GET {{base}}/v1/valuations/00000000-0000-0000-0000-000000000000
+
+###
+POST {{base}}/v1/valuations/00000000-0000-0000-0000-000000000000/replay
+
+### Dashboard parallel yield-shock scenarios
+GET {{base}}/v1/dashboard/scenarios?asOf=2026-12-05
+Accept: application/json

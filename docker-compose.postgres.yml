@@ -1,0 +1,16 @@
+# Optional: Postgres for the "postgres" profile. Not used by `make run`.
+#   docker compose -f docker-compose.postgres.yml up -d
+#   java -jar target/bondq-1.0.0.jar --spring.profiles.active=postgres
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: yubiquant
+      POSTGRES_USER: yubiquant
+      POSTGRES_PASSWORD: yubiquant
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yubiquant"]
+      interval: 5s
+      retries: 10

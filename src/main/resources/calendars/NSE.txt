@@ -1,0 +1,54 @@
+# SAMPLE DATA - India NSE-style trading holidays 2024-2027.
+# Illustrative only: dates approximate the published NSE lists for 2024-2025 and are representative
+# placeholders for 2026-2027. Do not use for real settlement. One ISO date per line; '#' starts a comment.
+2024-01-26 # Republic Day
+2024-03-08 # Mahashivratri
+2024-03-25 # Holi
+2024-03-29 # Good Friday
+2024-04-11 # Id-ul-Fitr
+2024-04-17 # Ram Navami
+2024-05-01 # Maharashtra Day
+2024-06-17 # Bakri Id
+2024-07-17 # Muharram
+2024-08-15 # Independence Day
+2024-10-02 # Gandhi Jayanti
+2024-11-01 # Diwali Laxmi Pujan
+2024-11-15 # Gurunanak Jayanti
+2024-12-25 # Christmas
+2025-02-26 # Mahashivratri
+2025-03-14 # Holi
+2025-03-31 # Id-ul-Fitr
+2025-04-10 # Mahavir Jayanti
+2025-04-14 # Ambedkar Jayanti
+2025-04-18 # Good Friday
+2025-05-01 # Maharashtra Day
+2025-08-15 # Independence Day
+2025-08-27 # Ganesh Chaturthi
+2025-10-02 # Gandhi Jayanti / Dussehra
+2025-10-21 # Diwali Laxmi Pujan
+2025-10-22 # Diwali Balipratipada
+2025-11-05 # Gurunanak Jayanti
+2025-12-25 # Christmas
+2026-01-26 # Republic Day
+2026-03-03 # Holi
+2026-03-26 # Ram Navami
+2026-03-31 # Mahavir Jayanti
+2026-04-03 # Good Friday
+2026-04-14 # Ambedkar Jayanti
+2026-05-01 # Maharashtra Day
+2026-05-28 # Bakri Id
+2026-06-26 # Muharram
+2026-09-14 # Ganesh Chaturthi
+2026-10-02 # Gandhi Jayanti
+2026-10-20 # Dussehra
+2026-11-10 # Diwali Balipratipada
+2026-11-24 # Gurunanak Jayanti
+2026-12-25 # Christmas
+2027-01-26 # Republic Day
+2027-03-22 # Holi
+2027-03-26 # Good Friday
+2027-04-14 # Ambedkar Jayanti
+2027-05-01 # Maharashtra Day (Saturday in 2027; kept to exercise weekend overlap)
+2027-08-16 # Independence Day observed
+2027-10-29 # Diwali
+2027-12-24 # Christmas Eve sample

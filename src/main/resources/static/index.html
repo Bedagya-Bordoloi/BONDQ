@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BONDQ · Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0d0c'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='%2322c55e' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="nav">
+    <a class="brand" href="#overview">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="5" height="11" rx="2" fill="#16a34a"/><rect x="13.5" y="10" width="5" height="17" rx="2" fill="#22c55e"/><rect x="23" y="5" width="5" height="22" rx="2" fill="#4ade80"/></svg>
+      BONDQ
+    </a>
+    <div class="tabs">
+      <a class="tab active" href="#overview">Dashboard</a>
+      <a class="tab" href="#scenarios">Scenarios</a>
+      <a class="tab" href="#holdings">Holdings</a>
+      <a class="tab" href="#pricer">Pricer</a>
+      <a class="tab" href="#watch">Curve</a>
+      <a class="tab" href="#explorer">Explorer</a>
+      <a class="tab" href="#lifecycle">Lifecycle</a>
+      <a class="tab" href="#credit-opt">Credit &amp; Optimizer</a>
+      <a class="tab" href="#backtest">Backtest</a>
+      <a class="tab" href="#audit">Audit</a>
+      <a class="tab" href="#connectivity">Connectivity</a>
+    </div>
+    <div class="nav-right">
+      <span class="pill" id="md-status" title="GET /api/v1/market-data/status"><i class="dot" id="md-dot"></i><span id="md-text">Data: …</span></span>
+      <span class="pill" id="api-status" title="GET /actuator/health"><i class="dot" id="api-dot"></i><span id="api-text">Checking API…</span></span>
+      <span class="pill">Engine <b id="engine-version">–</b></span>
+      <div class="user"><div class="avatar">RD</div><div>Rates Desk<small>Fixed income · INR</small></div></div>
+    </div>
+  </nav>
+
+  <section id="overview">
+    <div class="page-head">
+      <div>
+        <h1>Portfolio Overview</h1>
+        <p>Here's your fixed-income book, valued by the BONDQ engine as of <span id="asof-label">–</span>.</p>
+      </div>
+      <div class="actions">
+        <input type="date" id="asof" aria-label="Valuation date">
+        <button class="btn" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh</button>
+        <button class="btn" id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>Export</button>
+        <a class="btn primary" href="swagger-ui.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>API docs</a>
+      </div>
+    </div>
+
+    <div class="error-box" id="load-error" hidden></div>
+
+    <div class="grid kpis" id="kpis">
+      <article class="card kpi"><div class="label">Portfolio Market Value</div><div class="value num" data-kpi="mv">–</div><div data-delta="mv"></div>
+        <div class="icon" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/></svg></div></article>
+      <article class="card kpi"><div class="label">Accrued Interest</div><div class="value num" data-kpi="acc">–</div><div data-delta="acc"></div>
+        <div class="icon" style="background:rgba(59,130,246,.12);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div></article>
+      <article class="card kpi"><div class="label">Portfolio DV01</div><div class="value num" data-kpi="dv01">–</div><div data-delta="dv01"></div>
+        <div class="icon" style="background:rgba(139,92,246,.12);color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></div></article>
+      <article class="card kpi"><div class="label">Weighted Yield · Mod. Duration</div><div class="value num" data-kpi="yld">–</div><div data-delta="yld"></div>
+        <div class="icon" style="background:rgba(245,158,11,.12);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div></article>
+    </div>
+
+    <div class="grid row2">
+      <article class="card">
+        <div class="card-head">
+          <h2>Portfolio Performance <small class="muted" style="font-weight:400">· value incl. coupons received</small></h2>
+          <div class="seg" id="range"><button data-w="4">1M</button><button data-w="13">3M</button><button data-w="26">6M</button><button data-w="52" class="on">1Y</button></div>
+        </div>
+        <div class="chart" id="perf-chart"><div class="tooltip" id="perf-tip"></div></div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h2>Asset Allocation</h2>
+          <select id="alloc-mode" style="height:34px;border-radius:999px;font-size:12px"><option value="type">By Instrument</option><option value="maturity">By Maturity</option></select>
+        </div>
+        <div class="alloc">
+          <div class="donut"><svg id="donut" viewBox="0 0 200 200"></svg><div class="donut-center"><b class="num" id="donut-total">–</b><span>Total Value</span></div></div>
+          <ul class="legend" id="alloc-legend"></ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <article class="card scenarios" id="scenarios" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>Yield Shock Scenarios</h2><p class="muted scenario-note">Full repricing · parallel discount-yield shifts · base case included</p></div><div class="scenario-controls"><select id="scenario-shock" aria-label="Holding-level scenario"><option value="0">Base case</option><option value="-100">−100 bp</option><option value="-50">−50 bp</option><option value="-25">−25 bp</option><option value="25">+25 bp</option><option value="50">+50 bp</option><option value="100">+100 bp</option></select><span class="pill" id="scenario-status">Loading scenarios…</span></div></div>
+    <div class="scenario-grid" id="scenario-grid" aria-live="polite"><div class="empty">Calculating portfolio scenarios…</div></div>
+    <div class="table-wrap scenario-table-wrap"><table><thead><tr><th>Shock</th><th>Market value</th><th>P&amp;L vs base</th><th>Yield</th><th>Mod. duration</th><th>Convexity</th><th>DV01</th></tr></thead><tbody id="scenario-rows"></tbody></table></div>
+    <details class="scenario-details"><summary>Holding-level impact and methodology</summary><div class="table-wrap"><table><thead><tr><th>Bond</th><th>Scenario yield</th><th>Clean price</th><th>Dirty price</th><th>Market value</th><th>P&amp;L</th><th>Duration</th><th>Convexity</th><th>DV01</th></tr></thead><tbody id="scenario-holdings"></tbody></table></div><p class="muted" id="scenario-methodology"></p></details>
+  </article>
+
+  <article class="card" id="watch" style="margin-bottom:16px">
+    <div class="card-head"><h2>Curve Watch <small class="muted" style="font-weight:400">· INR zero rates, 26-week history</small></h2><span class="muted" style="font-size:12px">change vs last week</span></div>
+    <div class="watch" id="watch-list"></div>
+  </article>
+
+  <div class="grid row3">
+    <article class="card" id="audit">
+      <div class="card-head"><h2>Recent Valuations</h2><span class="muted" style="font-size:12px">append-only audit · replay</span></div>
+      <ul class="list" id="recent"></ul>
+    </article>
+    <article class="card" id="holdings">
+      <div class="card-head"><h2>Top Holdings</h2><span class="muted" style="font-size:12px" id="hold-count"></span></div>
+      <div id="holding-list"></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2>Upcoming Cash Flows</h2><span class="muted" style="font-size:12px">from engine schedules</span></div>
+      <ul class="list" id="events"></ul>
+    </article>
+  </div>
+
+  <section class="grid pricer" id="pricer">
+    <article class="card">
+      <div class="card-head"><h2>Bond Pricer</h2><span class="muted" style="font-size:12px">POST /v1/bonds/price · /risk</span></div>
+      <form class="form" id="pricer-form" autocomplete="off">
+        <label>Bond ID<input type="text" name="bondId" value="DESK-GSEC-2035"></label>
+        <label>Type<select name="type"><option>FIXED</option><option>ZERO</option></select></label>
+        <label>Coupon %<input type="number" name="coupon" value="7.10" step="any" min="0"></label>
+        <label>Frequency<select name="frequency"><option value="1">Annual</option><option value="2" selected>Semi-annual</option><option value="4">Quarterly</option><option value="12">Monthly</option></select></label>
+        <label>Issue date<input type="date" name="issueDate" value="2025-04-15"></label>
+        <label>Maturity<input type="date" name="maturityDate" value="2035-04-15"></label>
+        <label>Day count<select name="dayCount"><option>THIRTY_360_US</option><option>THIRTY_E_360</option><option>ACT_ACT_ICMA</option><option>ACT_ACT_ISDA</option><option>ACT_365F</option><option>ACT_360</option></select></label>
+        <label>Business day<select name="bdc"><option>MODIFIED_FOLLOWING</option><option>FOLLOWING</option><option>PRECEDING</option><option>UNADJUSTED</option></select></label>
+        <label>Calendar<select name="calendar"><option>NSE</option><option>WEEKEND</option></select></label>
+        <label>Settlement<input type="date" name="settlementDate"></label>
+        <label>Yield %<input type="number" name="yield" value="6.85" step="any"></label>
+        <label>Notional (₹)<input type="number" name="notional" value="10000000" step="any" min="1"></label>
+        <div class="full"><button class="btn solid" type="submit" id="price-btn">Price &amp; risk</button><span class="muted" id="price-meta"></span></div>
+      </form>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2>Result</h2><span class="muted" style="font-size:12px" id="val-id"></span></div>
+      <div class="error-box" id="price-error" hidden></div>
+      <div class="result-grid">
+        <div class="metric"><span>Clean price</span><b class="num" id="r-clean">–</b></div>
+        <div class="metric"><span>Dirty price</span><b class="num" id="r-dirty">–</b></div>
+        <div class="metric"><span>Accrued</span><b class="num" id="r-acc">–</b></div>
+        <div class="metric"><span>Cash flows</span><b class="num" id="r-cf">–</b></div>
+        <div class="metric"><span>Mod. duration</span><b class="num" id="r-mod">–</b></div>
+        <div class="metric"><span>Convexity</span><b class="num" id="r-cx">–</b></div>
+        <div class="metric"><span>DV01 (notional)</span><b class="num" id="r-dv01">–</b></div>
+        <div class="metric"><span>Yield elasticity</span><b class="num" id="r-el">–</b></div>
+      </div>
+      <div class="shock"><div class="muted" style="font-size:12px;margin-bottom:6px">Shock table · full reprice − 100 (bars) vs duration-convexity estimate (dots)</div><svg id="shock"></svg></div>
+    </article>
+  </section>
+
+  <article class="card" id="explorer" style="margin-bottom:16px">
+    <div class="card-head">
+      <div><h2>Bond Explorer &amp; Market Data Provenance</h2><p class="muted" style="font-size:12px">GET /api/v1/instruments · /api/v1/market-data/quotes</p></div>
+      <div class="actions"><input type="text" id="exp-search" placeholder="Search ISIN, issuer, name…" style="height:34px"><button class="btn small" id="exp-refresh">Refresh Feed</button></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Issuer</th><th>Sector</th><th>Rating</th><th>Coupon</th><th>Maturity</th><th>Yield</th><th>Spread (bp)</th><th>Status</th></tr></thead><tbody id="exp-rows"></tbody></table></div>
+  </article>
+
+  <section class="grid pricer" id="lifecycle" style="margin-bottom:16px">
+    <article class="card">
+      <div class="card-head"><h2>Investment Lifecycle Simulator</h2><span class="muted" style="font-size:12px">POST /api/v1/lifecycle/simulate</span></div>
+      <form class="form" id="lc-form" autocomplete="off">
+        <label>Instrument<select name="instrumentId" id="lc-inst"></select></label>
+        <label>Purchase date<input type="date" name="purchaseDate" value="2025-04-15"></label>
+        <label>Face value (₹)<input type="number" name="faceValuePurchased" value="500000" min="1000" step="1000"></label>
+        <label>Exit mode<select name="exitMode"><option value="EARLY_SALE_BY_YIELD">Early Sale (Engine Yield)</option><option value="HOLD_TO_MATURITY">Hold to Maturity</option></select></label>
+        <label>Exit date<input type="date" name="exitDate" value="2028-04-15"></label>
+        <label>Exit yield (dec)<input type="number" name="exitYield" value="0.065" step="0.0005"></label>
+        <label>Reinvestment rate<input type="number" name="reinvestmentRate" value="0.060" step="0.001"></label>
+        <label>Costs<select name="applyInstitutionalCosts"><option value="true" selected>Indian Institutional</option><option value="false">Zero</option></select></label>
+        <div class="full"><button class="btn solid" type="submit" id="lc-btn">Simulate Lifecycle</button><span class="muted" id="lc-meta"></span></div>
+      </form>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2>Lifecycle Return &amp; XIRR</h2><span class="muted" style="font-size:12px" id="lc-tax-class">–</span></div>
+      <div class="error-box" id="lc-error" hidden></div>
+      <div class="result-grid">
+        <div class="metric"><span>Acq. Cost</span><b class="num" id="lc-cost">–</b></div>
+        <div class="metric"><span>Coupon Income</span><b class="num" id="lc-coup">–</b></div>
+        <div class="metric"><span>Reinvestment</span><b class="num" id="lc-reinv">–</b></div>
+        <div class="metric"><span>Capital Gain/Loss</span><b class="num" id="lc-cap">–</b></div>
+        <div class="metric"><span>Tx Costs</span><b class="num" id="lc-tx">–</b></div>
+        <div class="metric"><span>Total Tax</span><b class="num" id="lc-tax">–</b></div>
+        <div class="metric"><span>Net Profit</span><b class="num" id="lc-net">–</b></div>
+        <div class="metric"><span>Net XIRR</span><b class="num" id="lc-xirr">–</b></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="grid pricer" id="credit-opt" style="margin-bottom:16px">
+    <article class="card">
+      <div class="card-head"><h2>Credit Risk Analyzer</h2><span class="muted" style="font-size:12px">POST /api/v1/credit/analyze</span></div>
+      <form class="form" id="cr-form" autocomplete="off">
+        <label>Instrument<select name="instrumentId" id="cr-inst"></select></label>
+        <label>Exposure Face (₹)<input type="number" name="holdingFaceValue" value="1000000" min="1000" step="10000"></label>
+        <div class="full"><button class="btn solid" type="submit">Analyze Credit Risk</button></div>
+      </form>
+      <div class="result-grid" style="margin-top:12px">
+        <div class="metric"><span>Spread (bp)</span><b class="num" id="cr-spread">–</b></div>
+        <div class="metric"><span>Survival Prob</span><b class="num" id="cr-surv">–</b></div>
+        <div class="metric"><span>Cum. Default PD</span><b class="num" id="cr-pd">–</b></div>
+        <div class="metric"><span>Expected Credit Loss</span><b class="num" id="cr-ecl">–</b></div>
+        <div class="metric"><span>Spread Duration</span><b class="num" id="cr-sdur">–</b></div>
+        <div class="metric"><span>CS01 (per 100)</span><b class="num" id="cr-cs01">–</b></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2>Portfolio Optimizer</h2><span class="muted" style="font-size:12px">POST /api/v1/optimization/run</span></div>
+      <form class="form" id="opt-form" autocomplete="off">
+        <label>Strategy<select name="strategy"><option value="LADDER">Ladder</option><option value="CAPITAL_PRESERVATION">Capital Preservation</option><option value="INCOME_ORIENTED">Income Oriented</option><option value="DURATION_MATCHING">Duration Matching</option><option value="BARBELL">Barbell</option></select></label>
+        <label>Budget (₹)<input type="number" name="budget" value="2000000" min="100000" step="100000"></label>
+        <label>Min Rating<select name="minCreditRating"><option value="AAA">AAA</option><option value="AA" selected>AA</option><option value="A">A</option><option value="BBB">BBB</option></select></label>
+        <label>Max Issuer %<input type="number" name="maxIssuerConcentrationPct" value="40" min="10" max="100"></label>
+        <div class="full"><button class="btn solid" type="submit">Optimize Portfolio</button><span class="pill" id="opt-status">Ready</span></div>
+      </form>
+      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Bond</th><th>Rating</th><th>Weight</th><th>Yield</th><th>Dur</th><th>ECL</th></tr></thead><tbody id="opt-rows"></tbody></table></div>
+    </article>
+  </section>
+
+  <article class="card" id="backtest" style="margin-bottom:16px">
+    <div class="card-head">
+      <div><h2>Point-in-Time Historical Backtest</h2><p class="muted" style="font-size:12px">POST /api/v1/backtests · anti-lookahead simulation</p></div>
+      <div class="actions"><select id="bt-strat" style="height:34px"><option value="LADDER">Ladder</option><option value="CAPITAL_PRESERVATION">Capital Preservation</option><option value="INCOME_ORIENTED">Income Oriented</option></select><button class="btn solid small" id="bt-run">Run Backtest</button></div>
+    </div>
+    <div class="result-grid">
+      <div class="metric"><span>Final Value</span><b class="num" id="bt-final">–</b></div>
+      <div class="metric"><span>Total Return</span><b class="num" id="bt-ret">–</b></div>
+      <div class="metric"><span>XIRR</span><b class="num" id="bt-xirr">–</b></div>
+      <div class="metric"><span>Max Drawdown</span><b class="num" id="bt-dd">–</b></div>
+      <div class="metric"><span>Sharpe</span><b class="num" id="bt-sharpe">–</b></div>
+      <div class="metric"><span>Excess vs Bench</span><b class="num" id="bt-ex">–</b></div>
+    </div>
+  </article>
+
+  <article class="card" id="nse-market-panel" style="margin-bottom:16px;min-width:0;overflow:hidden">
+    <div class="card-head">
+      <div><h2>Genuine NSE Market Data &amp; Reconciliation</h2><p class="muted" style="font-size:12px">GET /api/v1/market-data/providers · eod/instruments · reconciliation</p></div>
+      <div class="actions"><input id="nse-search" type="search" placeholder="Filter NSE ISIN or desc..." style="height:34px"><span class="pill" id="nse-rec-pill">Loading...</span></div>
+    </div>
+    <div id="nse-error" class="muted" hidden style="color:#b91c1c;margin-bottom:8px"></div>
+    <div class="result-grid" id="nse-providers" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:10px"></div>
+    <div class="table-wrap" style="overflow-x:auto;max-width:100%"><table><thead><tr><th>ISIN</th><th>SecType</th><th>Description</th><th>Coupon</th><th>Maturity</th><th>Last Price</th><th>Last Trade</th><th>Provider</th><th>Status</th></tr></thead><tbody id="nse-eod-rows"></tbody></table></div>
+  </article>
+
+  <article class="card" id="connectivity">
+    <div class="card-head"><h2>Backend Connectivity</h2><button class="btn small" id="run-checks">Run checks</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Check</th><th>Request</th><th>Status</th><th>Latency</th><th>Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
+  </article>
+
+  <p class="foot">BONDQ · prices and risk computed live by the engine · market history is a simulated yield path (no market-data feed)</p>
+</div>
+<script src="js/dashboard.js"></script>
+<script src="js/platform.js"></script>
+</body>
+</html>

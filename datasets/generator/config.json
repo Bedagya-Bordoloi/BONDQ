@@ -1,0 +1,11 @@
+{
+  "seed": 20261206,
+  "sampleBonds": {"count": 200, "deliberatelyInvalid": 2, "invalidReason": "firstCouponDate off the coupon grid -> INVALID_SCHEDULE"},
+  "parityBonds": {"count": 500, "mode": "parity (fixed + zero, unadjusted accrual, no ex-coupon, WEEKEND calendar)"},
+  "distribution": {"dayCounts": "uniform over 6", "frequencies": [1, 2, 4, 12], "businessDayConventions": "uniform over 4",
+    "coupons": "0% to 12% in 1/8% steps", "maturities": "6 months to 30 years", "issueYears": "2015-2026",
+    "zeroCoupon": 0.10, "stubs": 0.10, "floaters": 0.05, "yields": "-1% to 15%"},
+  "orderBook": {"model": "Q = Q0 (P/100)^(-e*) exp(N(0, sigma))", "eStar": "[0.5, 5]", "sigma": 0.02, "rows": "20-200", "prices": "[80, 120]"},
+  "generator": "src/main/java/com/yubiquant/datagen/SyntheticBondGenerator.java",
+  "regenerate": "make datasets  (or: java -cp <classes> com.yubiquant.datagen.DatasetWriter . <seed>)"
+}

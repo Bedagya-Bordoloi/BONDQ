@@ -1,0 +1,7 @@
+target/
+.git/
+.idea/
+.vscode/
+benchmarks/results/
+reference/
+**/__pycache__/

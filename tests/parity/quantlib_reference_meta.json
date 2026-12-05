@@ -1,0 +1,10 @@
+{
+  "quantlib_version": "1.40",
+  "python": "3.13.18",
+  "source": "tests/parity/parity_bonds.json",
+  "seed": 20261206,
+  "rows": 500,
+  "quantlib_errors": 0,
+  "compounding": "Compounded at coupon frequency",
+  "settlement_days": 0
+}

@@ -1,0 +1,10 @@
+spring:
+  autoconfigure:
+    exclude: []
+  datasource:
+    url: ${YUBIQUANT_DB_URL:jdbc:postgresql://localhost:5432/yubiquant}
+    username: ${YUBIQUANT_DB_USER:yubiquant}
+    password: ${YUBIQUANT_DB_PASSWORD:yubiquant}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
