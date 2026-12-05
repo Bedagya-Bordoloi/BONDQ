@@ -17,9 +17,9 @@ BONDQ addresses these requirements with a pure-Java quantitative engine and an a
 
 ## 2. What BONDQ Does
 
-- **Quantitative Engine (`com.yubiquant.engine.*`)**: Deterministic fixed/zero/floating-rate pricing, regular and stubbed cashflow schedule generation, safeguarded yield-to-maturity solving, Macaulay/modified duration, convexity, DV01, key-rate durations, credit spread & ECL analytics, and portfolio aggregation.
+- **Quantitative Engine (`com.yubiquant.engine.*` and subpackages)**: Deterministic fixed/zero/floating-rate pricing, regular and irregular cashflow schedule generation, safeguarded yield-to-maturity solving, Macaulay/modified duration, convexity, DV01, key-rate durations, credit spread & ECL analytics, and portfolio aggregation.
 - **Market Data (`com.yubiquant.application.marketdata.*`)**: NSE Wholesale Debt Market (`wdmlist`, `dly*`) and Corporate Bond (`Corporate_bond_report_*`, `cbm_trd*`) EOD ingestion, SHA-256 idempotency, freshness validation (`EOD` / `DELAYED` / `STALE` / `REJECTED`), historical instrument snapshots, and daily reconciliation.
-- **Demand & Clearing (`com.yubiquant.engine.demand.*`)**: Constant-elasticity demand fitting ($Q(P) = Q_0 (P/P_0)^{-\varepsilon}$), proceeds-maximizing clearing, and bracketed equilibrium root-finding ($D(P^*) = S(P^*)$) under scenario-based assumptions.
+- **Demand & Clearing (`com.yubiquant.engine.demand.*`)**: Constant-elasticity demand fitting ($Q(P) = Q_0 (P/P_0)^{-\varepsilon}$), proceeds-maximizing clearing, and bracketed equilibrium root-finding ($D(P^{\ast}) = S(P^{\ast})$) under scenario-based assumptions.
 - **Application & Evaluation**: Spring Boot REST APIs (RFC 7807 errors, OpenAPI/Swagger, Actuator), static HTML/JS dashboard with NSE EOD & reconciliation views, PostgreSQL persistence (`Flyway V1–V4`), and a credential-free offline `EvaluationRunner`.
 
 ---
@@ -41,9 +41,19 @@ BONDQ addresses these requirements with a pure-Java quantitative engine and an a
 - **Duration & Convexity**:
   $$D_M = \frac{\sum_i t_i \, PV(CF_i)}{P_{\mathrm{dirty}}}, \qquad D_{\mathrm{mod}} = \frac{D_M}{1 + y/m}$$
   Convexity uses the exact second derivative of the periodic discount factor divided by $P_{\mathrm{dirty}}$.
-- **Price Elasticity & Clearing Equilibrium (Scenario-Based)**:
-  $$\epsilon = -\frac{dQ}{dP}\frac{P}{Q}, \qquad Q(P) = Q_0 \left(\frac{P}{P_0}\right)^{-\varepsilon}, \qquad Z(P^*) = D(P^*) - S(P^*) = 0$$
-  `ElasticityEstimator` and `ClearingPriceSolver` are explicitly classified as **scenario-based** because NSE EOD files report executed trade volumes rather than order-book demand/supply schedules.
+- **Price Elasticity & Clearing Equilibrium (Scenario-Based):**
+
+$$
+\epsilon = -\frac{dQ}{dP}\frac{P}{Q},
+\qquad
+Q(P)=Q_0\left(\frac{P}{P_0}\right)^{-\epsilon}
+$$
+
+$$
+Z(P^{\ast})=D(P^{\ast})-S(P^{\ast})=0
+$$
+
+`ElasticityEstimator` and `ClearingPriceSolver` are explicitly classified as **scenario-based** because NSE EOD files report executed trade volumes rather than order-book demand/supply schedules.
 
 ---
 
@@ -62,8 +72,10 @@ WDM & Corporate Bond Parsers -> Canonical Models -> PostgreSQL / Neon (V1-V4)
 Reconciliation (+18 / -27 / Δ13) <-----> Pricing, Yield Curve & Analytics APIs
 ```
 
-- **Verified NSE Datasets (`datasets/nse/`)**: `10,629` WDM master instruments (`2026-12-04`), `64` WDM daily trades (`2026-12-03` & `2026-12-04`), `3,705` / `3,696` corporate bond master snapshots, and `788` / `742` corporate bond trades.
+- **Verified NSE Dataset Evaluation**: Evaluation used verified NSE WDM and Corporate Bond EOD datasets (`10,629` WDM master instruments on `2026-12-04`, `64` WDM daily trades on `2026-12-03` & `2026-12-04`, `3,705` / `3,696` corporate bond master snapshots, and `788` / `742` corporate bond trades). Raw exchange files are excluded from this repository; filenames, SHA-256 checksums, and retrieval instructions are provided in [datasets/nse/README.md](datasets/nse/README.md).
 - **Validation Results**: `500/500` QuantLib parity within tolerance; `3,500` jqwik property checks; `< 10^-8` independent analytical parity (measured max `8.80e-09` within `10^-6` test tolerance and `PRICE_SCALE = 8`) across `ACT_365F`, `ACT_360`, `THIRTY_E_360`, and `THIRTY_360_US`; WDM median yield error `0.34 bps` (`54` priced); Corporate median yield error `8.84 bps` (`415` plain-vanilla priced, `26` PP/STRPP quarantined); `10/10` Playwright E2E journeys.
+
+NSE EOD records are displayed separately from fallback/sample instrument data. The dashboard's simulated historical yield path is not presented as a live market-data feed.
 
 ![BONDQ Dashboard with Real NSE EOD Data](docs/screenshots/dashboard_real_nse.png)
 
